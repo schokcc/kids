@@ -1,0 +1,34 @@
+{
+  "id": "./",
+  "name": "童樂港灣｜全港幼兒至初小放電好去處",
+  "short_name": "童樂港灣",
+  "description": "全港 18 區幼兒至初小放電好去處（免費優先），完整收錄康文署兒童遊戲室、免費共融公園、免費商場遊樂場、交通及 BB 車友善指南。",
+  "lang": "zh-Hant-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0d9488",
+  "categories": ["lifestyle", "travel", "navigation"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

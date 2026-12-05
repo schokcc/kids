@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>童樂港灣｜全港幼兒至初小放電好去處（免費優先・交通＋BB車指南）</title>
+  <meta name="description" content="全港 18 區幼兒至初小放電好去處 PWA 網頁 App，免費設施優先，收錄康文署全部兒童遊戲室（附今日保養日自動偵測）、免費共融公園、免費商場遊樂場、GPS 附近距離、港鐵出口及三級 BB 車友善度。" />
+
+  <!-- PWA & iOS Safari Add-to-Home-Screen 必備設定 (全部採用相對路徑 ./ 以兼容 GitHub Pages 子路徑) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="童樂港灣" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta id="meta-theme-color" name="theme-color" content="#f6f8f7" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Top App Bar (iOS Safe-Area Top 支援) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="./icons/apple-touch-icon.png" alt="童樂港灣圖示" width="36" height="36" />
+        <div class="brand-text">
+          <h1 class="brand-title">童樂港灣</h1>
+          <p class="brand-sub">全港幼兒至初小・免費放電優先</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-install" type="button" class="icon-btn primary-tint" title="加到手機主畫面">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-xs">加到主畫面</span>
+        </button>
+
+        <button id="btn-open-picker" type="button" class="icon-btn">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>去邊好</span>
+        </button>
+
+        <button id="btn-open-saved" type="button" class="icon-btn" aria-label="我的放電清單">
+          <svg class="ico" style="color:var(--error);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="hide-xs">清單</span>
+          <span id="saved-count-badge" class="count-pill">0</span>
+        </button>
+
+        <button id="btn-theme" type="button" class="icon-btn icon-only" aria-label="切換深淺色模式"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Service Worker 新版本提示條（解決 iOS 主畫面 App 無重新整理掣的痛點） -->
+    <div id="update-banner" class="update-banner hidden" role="status">
+      <span>發現新版本場地資料！</span>
+      <button id="btn-apply-update" type="button">立即更新</button>
+    </div>
+
+    <!-- 精簡置頂免費優先提示條（確保手機首屏即見到場地卡片） -->
+    <section class="summary-banner" aria-label="免費優先原則與統計">
+      <div class="summary-left">
+        <span class="free-badge-pill">
+          <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          免費優先
+        </span>
+        <span id="summary-copy" class="summary-copy">載入全港 18 區親子放電資料中...</span>
+      </div>
+      <div class="summary-links">
+        <button id="btn-open-lcsd-guide" type="button" class="link-chip">康文署遊戲室攻略</button>
+        <button id="btn-open-districts" type="button" class="link-chip">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span id="btn-district-label">18區</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 搜尋＋一鍵篩選列 -->
+    <section class="controls-panel" aria-label="搜尋與篩選">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="search-input" class="search-input" type="search" inputmode="search" placeholder="搜尋地點、港鐵站、主題（如：恐龍、沙池、啟德）..." aria-label="搜尋場地" />
+        </div>
+
+        <div class="toolbar-btns">
+          <button id="btn-free-only" type="button" aria-pressed="false" class="toggle-btn">
+            <span class="dot-green"></span>只看免費
+          </button>
+          <button id="btn-near-me" type="button" class="toggle-btn" title="按 GPS 距離排序">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            <span>附近</span>
+          </button>
+          <button id="btn-mobile-filters" type="button" aria-expanded="false" class="toggle-btn only-mobile">
+            更多篩選
+          </button>
+        </div>
+      </div>
+
+      <!-- 主分類（橫向滑動） -->
+      <div class="chip-strip" role="tablist" aria-label="場地分類">
+        <button type="button" data-cat="all" class="chip is-active">全部</button>
+        <button type="button" data-cat="lcsd" class="chip">康文署免費遊戲室</button>
+        <button type="button" data-cat="park" class="chip">免費公園・共融遊樂場</button>
+        <button type="button" data-cat="mall_free" class="chip">免費商場遊樂場</button>
+        <button type="button" data-cat="museum" class="chip">圖書館・博物館</button>
+        <button type="button" data-cat="paid" class="chip">收費設施（附免費平替）</button>
+      </div>
+
+      <!-- 實用情境快篩（橫向滑動） -->
+      <div class="chip-strip" aria-label="情境快篩">
+        <button type="button" data-tag="rainy" class="chip">落雨室內</button>
+        <button type="button" data-tag="stroller_best" class="chip">BB車極方便</button>
+        <button type="button" data-tag="near_mtr" class="chip">近港鐵 ≤8分鐘</button>
+        <button type="button" data-tag="toddler" class="chip">0–3歲幼兒</button>
+        <button type="button" data-tag="primary" class="chip">6–9歲初小</button>
+        <button type="button" data-tag="water_sand" class="chip">玩水・沙池</button>
+        <button type="button" data-tag="bike" class="chip">單車・平衡車</button>
+        <button type="button" data-tag="nursing" class="chip">設育嬰室</button>
+        <button type="button" id="btn-avoid-maint" class="chip">避開今日保養／翻新</button>
+      </div>
+
+      <!-- 進階下拉篩選（電腦預設顯示、手機折疊避免擋住首屏） -->
+      <div id="secondary-filters" class="secondary-filters mobile-filters-closed">
+        <label class="field">
+          <span class="field-label">區域</span>
+          <select id="filter-region" class="select-ctrl">
+            <option value="all">全港（港九新界離島）</option>
+            <option value="香港島">香港島</option>
+            <option value="九龍">九龍</option>
+            <option value="新界東">新界東</option>
+            <option value="新界西">新界西</option>
+            <option value="離島">離島區</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">18 區細分</span>
+          <select id="filter-district" class="select-ctrl">
+            <option value="all">全部 18 區</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">BB車友善程度</span>
+          <select id="filter-stroller" class="select-ctrl">
+            <option value="all">不限 BB 車程度</option>
+            <option value="3">極方便（無障礙／升降機直達）</option>
+            <option value="2">尚可或以上</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">排序</span>
+          <select id="filter-sort" class="select-ctrl">
+            <option value="free_first">免費精選優先（預設）</option>
+            <option value="distance">距離最近（需開啟 GPS）</option>
+            <option value="stroller_first">BB車最方便優先</option>
+            <option value="area_desc">面積最大優先</option>
+            <option value="district_asc">按 18 區排列</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- 結果列 -->
+    <div class="results-bar">
+      <div class="results-meta">
+        <span id="results-count" class="results-count">載入中...</span>
+      </div>
+      <div class="results-right">
+        <button id="btn-reset-all" type="button" class="text-link-btn hidden">重設篩選</button>
+        <div class="segmented" role="group" aria-label="檢視模式">
+          <button id="view-grid-btn" type="button" class="active">卡片</button>
+          <button id="view-compact-btn" type="button">列表</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 場地卡片區 -->
+    <section id="venues-container" class="venues-grid" aria-live="polite"></section>
+
+    <!-- 空白狀態 -->
+    <section id="empty-state" class="empty-state hidden">
+      <h3>找不到符合全部條件的場地</h3>
+      <p>試試放寬地區、取消部分快篩標籤，或清除搜尋關鍵字。</p>
+      <button id="btn-empty-reset" type="button" class="btn btn-primary">重設全部篩選</button>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <span>註：康文署遊戲室節數、保養日及臨時維修以官方最新通告為準；收費場地票價僅作參考。</span>
+      <span>支援離線瀏覽・PWA 零廣告純前端</span>
+    </footer>
+  </main>
+
+  <!-- 1. 場地詳情 Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-sheet" id="detail-body"></div>
+  </div>
+
+  <!-- 2. 今日去邊好推薦器 Modal -->
+  <div id="picker-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="picker-title" style="margin:0;font-size:17px;font-weight:700;">今日去邊放電好？精明推薦器</h3>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:2px;">自動避開今日保養／翻新場地，即揀 Top 3 最佳去處</div>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="picker-modal" aria-label="關閉">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-stack">
+        <div class="secondary-filters" style="padding-top:0;border:none;display:grid;">
+          <label class="field">
+            <span class="field-label">今日天氣</span>
+            <select id="pick-weather" class="select-ctrl">
+              <option value="any">晴天（室內外皆可）</option>
+              <option value="rain">落雨／酷熱（必須室內）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">預算偏好</span>
+            <select id="pick-budget" class="select-ctrl">
+              <option value="free">只去免費好去處（推介）</option>
+              <option value="free_low">免費或政府平價（≤$30）</option>
+              <option value="any">不限（含收費樂園）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">小朋友年齡</span>
+            <select id="pick-age" class="select-ctrl">
+              <option value="toddler">幼兒（0–3歲）</option>
+              <option value="kindy" selected>幼稚園（3–6歲）</option>
+              <option value="primary">初小（6–9歲）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">BB車需求</span>
+            <select id="pick-stroller" class="select-ctrl">
+              <option value="3">必須 BB 車極方便</option>
+              <option value="2">尚可就得</option>
+              <option value="1">不用 BB 車</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">區域偏好</span>
+          <select id="pick-region" class="select-ctrl">
+            <option value="all">全港都可以</option>
+            <option value="香港島">香港島</option>
+            <option value="九龍">九龍</option>
+            <option value="新界東">新界東</option>
+            <option value="新界西">新界西</option>
+            <option value="離島">離島區</option>
+          </select>
+        </label>
+
+        <button id="btn-run-picker" type="button" class="btn btn-primary" style="width:100%;">幫我揀 3 個好去處</button>
+        <div id="picker-results" class="modal-stack"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 我的週末放電清單 Modal -->
+  <div id="saved-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saved-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="saved-title" style="margin:0;font-size:17px;font-weight:700;">我的週末放電清單</h3>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:2px;">支援一鍵分享行程及產生清單連結（同時作 iOS 備份！）</div>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="saved-modal" aria-label="關閉">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-stack">
+        <div id="saved-list-body" class="modal-stack"></div>
+        <div id="saved-actions" class="action-row hidden">
+          <button id="btn-share-shortlist" type="button" class="btn btn-primary">分享行程（WhatsApp）</button>
+          <button id="btn-copy-list-link" type="button" class="btn">複製清單備份連結</button>
+          <button id="btn-clear-saved" type="button" class="btn btn-danger-soft" style="flex:0 0 auto;">清空</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 全港 18 區快速導覽 Modal -->
+  <div id="district-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="district-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="district-title" style="margin:0;font-size:17px;font-weight:700;">全港 18 區快速選擇</h3>
+          <div style="font-size:12px;color:var(--fg-muted);margin-top:2px;">數字代表「免費場地 / 該區總數」，點選即篩選</div>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="district-modal" aria-label="關閉">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-stack">
+        <div id="district-modal-grid" class="district-groups"></div>
+        <button id="btn-clear-district-modal" type="button" class="btn" style="width:100%;">顯示全港 18 區</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 康文署免費遊戲室入場攻略 Modal -->
+  <div id="lcsd-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lcsd-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="lcsd-title" style="margin:0;font-size:17px;font-weight:700;">康文署免費兒童遊戲室攻略</h3>
+        <button type="button" class="close-btn" data-close-modal="lcsd-modal" aria-label="關閉">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-stack">
+        <div class="detail-section stroller-3">
+          <strong>1. 費用全免與年齡／身高規定</strong>
+          <div>主要供 <strong>4 至 9 歲及身高不超過 142 厘米</strong>兒童免費使用；<strong>4 歲以下幼童</strong>須由家長或監護人在內陪同。大人及小朋友入內均必須<strong>脫鞋及穿著襪子</strong>（忘記帶襪會無法入場！）。</div>
+        </div>
+        <div class="detail-section">
+          <strong>2. 派籌 vs 排隊（先到先得）</strong>
+          <div>大型人氣場（如保榮路 370㎡、深水埗 337㎡、兆麟 345.5㎡、大角咀 292㎡、荃灣 220㎡）多於每節開始前 <strong>15–30 分鐘派籌</strong>，遲到 10 分鐘籌號作廢。週末建議提早 25 分鐘到達。</div>
+        </div>
+        <div class="detail-section">
+          <strong>3. 防摸門釘：定期保養日</strong>
+          <div>各場館每月第 1/3 或第 2/4 週指定平日上午會進行清潔保養（如遇公眾假期順延至下一個工作日）。本 App 會按<strong>今日香港日期自動標示「今日保養」</strong>，亦支援直接點電話致電體育館查詢。</div>
+        </div>
+        <div class="detail-section">
+          <strong>4. BB 車與育嬰配套</strong>
+          <div>全港康文署體育館均設有升降機直達，遊戲室門外普遍設有免費 BB 車停泊區，並設有育嬰室／換片設施。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 加到主畫面（iOS Safari / Android）教學 Modal -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="install-title" style="margin:0;font-size:17px;font-weight:700;">加到主畫面當 App 使用</h3>
+        <button type="button" class="close-btn" data-close-modal="install-modal" aria-label="關閉">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="install-modal-content" class="modal-stack"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
