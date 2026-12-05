@@ -1,15 +1,60 @@
-# 童樂港灣｜全港幼兒至初小放電好去處（GitHub Pages PWA）
+# 童樂港灣 v4.0｜全港親子免費放電・單車徑・故事時間・港鐵 Lift 百科（GitHub Pages PWA）
 
-專為香港家長設計的純前端 PWA 網頁 App，收錄全港 18 區 **163 個**幼兒至初小（0–9 歲）放電場地（當中 **88% 完全免費**，連政府平價場地共佔 **91%**），強調免費設施優先，附港鐵出口、巴士路線、GPS 距離計算、康文署今日保養日自動提示，以及三級 BB 車友善度。
+專為香港家長（幼兒至初小，0–9 歲）設計的純前端原生感 PWA 網頁 App，收錄全港 18 區 **170 個**放電及親子好去處（當中 **151 個完全免費＝89%**，連 5 個政府平價場地共佔 **92%**），強調免費設施優先，並以零花巧、100% 實戰導向設計 4 大分頁，涵蓋即時天氣建議、14 條免費半日路線、10 條親子單車徑、18 間免費公共圖書館兒童故事時間、40 個港鐵站 BB 車升降機出口備忘、20 大星級育嬰室及可自訂執袋清單。
+
+## v4.0 四大實戰分頁（手機原生底部導覽列）
+
+1. **🔍 探索（全港 170 個場地・89% 全免）**
+   - **天文台即時天氣條**：自動讀取香港天文台開放數據（氣溫、濕度、雷暴／紅黃黑雨／風球警告），一鍵切換「免費冷氣室內」或「免費公園」（離線或逾時靜默回退，絕不阻斷使用）。
+   - **每個場地詳情頁自動聯動 4 大實戰資訊**：
+     - **🚇 對應港鐵站 BB 車升降機／避雷貼士**（自動比對該場地港鐵站，即時標示邊個出口有 Lift、邊啲舊站出口係樓梯地雷）
+     - **🌧️ 突然落雨 Plan B**（自動計算 3.5 公里內最近免費室內冷氣場）
+     - **🗺️ 周邊 2 公里內免費順遊組合**（一程玩足兩個免費點）
+     - **💰 收費場地免費平替推介**、康文署今日保養日提示、一鍵撥號及 Apple／Google Maps 導航。
+2. **🗺️ 路線單車（3 個子分頁）**
+   - **14 條免費優先半日／全日路線**：自動偵測今日有冇撞康文署保養日，支援一鍵將整條路線加入清單或經 WhatsApp 分享。
+   - **🚲 10 條親子單車徑／平衡車實戰路線**：區分幼兒平衡車零斜路、初學輔助轆平路、初小海景徑，附距離、租童車／輔助轆／親子車貼士、補給育嬰及港鐵帶車指引。
+   - **🗓️ 康文署 42 館每週保養表 ＋ 星期三免費博物館日**：自動高亮今日保養場館，防摸門釘。
+3. **🎒 百寶箱（5 個子分頁）**
+   - **📚 全港 18 間免費公共圖書館「兒童故事時間」指南**：涵蓋中央、大會堂、深水埗、九龍、尖沙咀、大角咀、藍田、沙田、馬鞍山、調景嶺、將軍澳、大埔、荃灣、屯門、屏山天水圍等，附順遊配對場地及香港公共圖書館官方每週即時活動連結。
+   - **🚇 40 個港鐵站「BB車升降機／無障礙出口」實戰備忘錄**：可即時搜尋站名或按港鐵綫篩選，標註街面升降機出口、著名樓梯陷阱（如天后站無地面升降機、中環站建議行香港站、油塘 B2／迪士尼翻新工程提示）、月台升降機位置及車站電話。
+   - **🎒 5 款場景互動執袋清單（支援自訂新增／刪除物品）**：幼兒日常、遊戲室／圖書館、玩水沙池、單車平衡車、落雨展覽館，勾選進度及自訂物品永久記住。
+   - **🤱 20 大星級育嬰室＋免費借 BB 車商場指南**：涵蓋全港熱門商場（新增圍方 The Wai、奧海城、APM、東薈城等）。
+   - **🔗 11 個家長常用官方直達連結**：公共圖書館故事表、港鐵官方無障礙查詢、康文署公告、SmartPLAY、水知園／消防館／T·PARK／警隊館預約、天文台、醫管局急症室實時輪候、香港出行易。
+4. **❤️ 我的清單（精簡零多餘）**
+   - **週末放電清單**：自動顯示清單內場地今日有冇保養或翻新、附港鐵升降機出口速覽，一鍵 WhatsApp 分享及 `#list=...` 短網址。
+   - **私人實測筆記**：集中管理所有場地備忘（泊車、攞籌心得、附近餐廳）。
+   - **防 iOS 清除資料備份**：完整 JSON 一鍵複製／匯入還原（包含清單、筆記及自訂執袋物品）。
+
+## 專案檔案結構（14 個檔案）
+
+```text
+hk-kids-play-pwa/
+├── .nojekyll              # 停用 GitHub Pages Jekyll 處理，確保檔案原樣發佈
+├── index.html             # 主頁面（4 分頁結構與 iOS PWA meta 設定）
+├── styles.css             # 零 CDN 原生感響應式樣式（含淺／深色模式與安全區）
+├── data.js                # 170 個場地核心資料庫（含經緯度、保養規則、免費替代）
+├── extras.js              # 14 條路線、10 條單車徑、18 間圖書館故事表、40 個港鐵 Lift、20 大育嬰室、清單及官方連結
+├── app.js                 # 主程式（天氣 API、自動配對港鐵 Lift、附近組合、Plan B、自訂清單與備份）
+├── sw.js                  # Service Worker（v4.0.0：HTML Network-First＋自動更新提示）
+├── manifest.webmanifest   # PWA 設定（全採相對路徑 ./）
+├── README.md              # 部署及維護說明
+└── icons/
+    ├── apple-touch-icon.png    # 180×180 不透明實底 PNG（iOS 主畫面專用）
+    ├── icon-192.png            # 192×192 PWA 圖示
+    ├── icon-512.png            # 512×512 PWA 圖示
+    ├── icon-maskable-512.png   # 512×512 Android Adaptive 圖示
+    └── favicon.png             # 64×64 瀏覽器分頁圖示
+```
 
 ## 上載到 GitHub Pages 步驟（3 分鐘完成）
 
 1. 在 GitHub 建立一個新 Repository（例如 `hk-kids-play`）。
-2. 將本資料夾所有檔案（包含隱藏檔 `.nojekyll` 及 `icons/` 資料夾）推送到 `main` 分支：
+2. 解壓 zip 後，將資料夾內**所有檔案**（包含隱藏檔 `.nojekyll` 及 `icons/` 資料夾）推送到 `main` 分支：
    ```bash
    git init
    git add .
-   git commit -m "Initial release: HK Kids Play PWA"
+   git commit -m "Release v4.0: HK Kids Play PWA"
    git branch -M main
    git remote add origin https://github.com/<你的用戶名>/hk-kids-play.git
    git push -u origin main
@@ -17,23 +62,17 @@
 3. 進入 Repository 的 **Settings → Pages**：
    - **Build and deployment → Source**：選 `Deploy from a branch`
    - **Branch**：選 `main` / `/ (root)` → 按 **Save**
-4. 等約 1–2 分鐘，開啟 `https://<你的用戶名>.github.io/hk-kids-play/` 即可使用（自動啟用 HTTPS，GPS 定位與 PWA 離線快取即刻生效）。
+4. 等約 1–2 分鐘，開啟 `https://<你的用戶名>.github.io/hk-kids-play/` 即可使用（自動啟用 HTTPS，GPS 定位、天文台即時天氣與離線快取即時生效）。
 
 ## iOS Safari「加入主畫面」避坑設計清單
 
-本專案已針對 GitHub Pages 子路徑及 iOS Standalone PWA 常見限制逐項處理：
-
-- **相對路徑 `./`**：`manifest.webmanifest`、`sw.js`、圖示及 CSS/JS 全採相對路徑，不會在 `github.io/<repo>/` 出現 404。
+- **全相對路徑 `./`**：`manifest.webmanifest`、`sw.js`、圖示及 CSS/JS 全採相對路徑，不會在 `github.io/<repo>/` 出現 404。
 - **不透明實體 PNG 圖示**：提供 `180×180` 實體不透明背景 `icons/apple-touch-icon.png`（避免 iOS 忽略 SVG 或把透明背景變黑框）。
-- **零外部 CDN**：完全移除外部 Tailwind／字體 CDN，避免離線白屏或 CSP 封鎖。
-- **安全區域與 `100dvh`**：配置 `viewport-fit=cover` 與 `env(safe-area-inset-top/bottom)`，避開動態島與底部 Home Indicator。
-- **防止 iOS 輸入框自動放大**：手機版 `<input>` 與 `<select>` 均設 `16px`，避免搜尋或篩選時觸發畫面縮放卡死。
+- **零外部 CDN**：無外部 CSS／JS／字體 CDN，地鐵離線亦可完整打開（僅天氣條選擇性讀取天文台開放數據，離線靜默略過）。
+- **安全區域與 `100dvh`**：配置 `viewport-fit=cover` 與 `env(safe-area-inset-top/bottom)`，固定底部導覽列自動避開 iPhone 底部 Home Indicator。
+- **防止 iOS 輸入框自動放大**：手機版 `<input>`、`<select>`、`<textarea>` 均設 `16px`。
 - **iOS Modal 防穿透捲動**：彈窗開啟時鎖定背景 `scrollY`，關閉時無縫復原位置。
-- **不卡死舊版（Service Worker 策略）**：`index.html` 採 Network-First 策略，並內置「發現新版本・立即更新」提示條，解決 iOS 主畫面 App 沒有重新整理掣的問題。
-- **外部地圖與電話不劫持 App**：Apple 地圖／Google Maps 採 `target="_blank" rel="noopener noreferrer"` 開啟，康文署查詢電話支援 `tel:` 一鍵直撥。
-- **App 內置瀏覽器偵測**：若家長經 WhatsApp／IG 打開連結，會明確提醒先「在 Safari 開啟」才能加入主畫面。
-- **清單備份防 7 日清除**：支援將收藏清單轉成 `#list=...` 網址分享或備份，免受 iOS 儲存空間清理影響。
-
-## 更新場地資料後如何通知 iOS 用戶？
-
-如日後修改了 `data.js` 或 `styles.css`，請順手把 `sw.js` 內的 `CACHE_NAME` 版本號加一（例如改為 `hk-kids-play-v2.0.1`）再 push，iOS 主畫面用戶重新打開時便會自動見到更新提示條。
+- **不卡死舊版（Service Worker 策略）**：`index.html` 採 Network-First 策略，並內置「發現新版本・立即更新」提示條。
+- **外部地圖與電話不劫持 App**：Apple 地圖／Google Maps 與官方網頁採 `target="_blank" rel="noopener noreferrer"` 開啟，場地與港鐵車站電話支援 `tel:` 一鍵直撥。
+- **App 內置瀏覽器偵測**：若經 WhatsApp／IG 打開連結，自動提醒「在 Safari 開啟」才能加入主畫面。
+- **雙重備份防 iOS 7 日清除**：支援 `#list=...` 短網址及 JSON 完整匯出／匯入。

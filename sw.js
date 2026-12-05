@@ -5,12 +5,13 @@
  *    徹底解決 iOS 主畫面 App 沒有重新整理掣而「卡死舊版」的痛點。
  * 3. 靜態資源採用 Stale-While-Revalidate，地鐵無訊號時依然秒開。
  */
-const CACHE_NAME = "hk-kids-play-v2.1.1";
+const CACHE_NAME = "hk-kids-play-v4.0.0";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./extras.js",
   "./app.js",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",

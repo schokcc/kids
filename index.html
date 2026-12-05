@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>童樂港灣｜全港幼兒至初小放電好去處（免費優先・交通＋BB車指南）</title>
-  <meta name="description" content="全港 18 區幼兒至初小放電好去處 PWA 網頁 App，免費設施優先，收錄康文署全部兒童遊戲室（附今日保養日自動偵測）、免費共融公園、免費商場遊樂場、GPS 附近距離、港鐵出口及三級 BB 車友善度。" />
+  <title>童樂港灣｜全港親子免費放電・單車徑・故事時間・港鐵升降機 PWA</title>
+  <meta name="description" content="全港 18 區幼兒至初小（0–9歲）親子週末實戰指南 PWA：170 個免費優先場地、香港天文台實時天氣建議、14 條免費路線、10 條親子單車徑、18 間免費圖書館兒童故事時間、40 個港鐵站 BB 車升降機出口備忘、20 大星級育嬰室及自訂執袋清單。" />
 
-  <!-- PWA & iOS Safari Add-to-Home-Screen 必備設定 (全部採用相對路徑 ./ 以兼容 GitHub Pages 子路徑) -->
+  <!-- PWA & iOS Safari Add-to-Home-Screen 必備設定（全相對路徑 ./ 兼容 GitHub Pages 子路徑） -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="童樂港灣" />
@@ -21,16 +21,24 @@
 </head>
 <body>
 
-  <!-- Sticky Top App Bar (iOS Safe-Area Top 支援) -->
+  <!-- Sticky Top App Bar -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
         <img class="brand-logo" src="./icons/apple-touch-icon.png" alt="童樂港灣圖示" width="36" height="36" />
         <div class="brand-text">
           <h1 class="brand-title">童樂港灣</h1>
-          <p class="brand-sub">全港幼兒至初小・免費放電優先</p>
+          <p class="brand-sub">全港免費放電・單車・故事・港鐵 Lift 百科</p>
         </div>
       </div>
+
+      <!-- Desktop 4-Tab Bar -->
+      <nav class="desktop-tabs" aria-label="主導覽">
+        <button type="button" class="desktop-tab active" data-tab-btn="explore">探索場地</button>
+        <button type="button" class="desktop-tab" data-tab-btn="routes">路線・單車・保養</button>
+        <button type="button" class="desktop-tab" data-tab-btn="tools">故事・港鐵Lift・百寶箱</button>
+        <button type="button" class="desktop-tab" data-tab-btn="saved">我的清單 <span id="desktop-saved-badge" class="count-pill">0</span></button>
+      </nav>
 
       <div class="header-actions">
         <button id="btn-install" type="button" class="icon-btn primary-tint" title="加到手機主畫面">
@@ -43,162 +51,436 @@
           <span>去邊好</span>
         </button>
 
-        <button id="btn-open-saved" type="button" class="icon-btn" aria-label="我的放電清單">
-          <svg class="ico" style="color:var(--error);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span class="hide-xs">清單</span>
-          <span id="saved-count-badge" class="count-pill">0</span>
-        </button>
-
         <button id="btn-theme" type="button" class="icon-btn icon-only" aria-label="切換深淺色模式"></button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Service Worker 新版本提示條（解決 iOS 主畫面 App 無重新整理掣的痛點） -->
+    <!-- Service Worker 新版本提示條 -->
     <div id="update-banner" class="update-banner hidden" role="status">
-      <span>發現新版本場地資料！</span>
+      <span>發現新版本場地與實用資訊！</span>
       <button id="btn-apply-update" type="button">立即更新</button>
     </div>
 
-    <!-- 精簡置頂免費優先提示條（確保手機首屏即見到場地卡片） -->
-    <section class="summary-banner" aria-label="免費優先原則與統計">
-      <div class="summary-left">
-        <span class="free-badge-pill">
-          <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          免費優先
-        </span>
-        <span id="summary-copy" class="summary-copy">載入全港 18 區親子放電資料中...</span>
-      </div>
-      <div class="summary-links">
-        <button id="btn-open-lcsd-guide" type="button" class="link-chip">康文署遊戲室攻略</button>
-        <button id="btn-open-districts" type="button" class="link-chip">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-          <span id="btn-district-label">18區</span>
-        </button>
-      </div>
-    </section>
+    <!-- ========================================================== -->
+    <!-- TAB 1: 探索場地（全港 170 個好去處・免費優先）               -->
+    <!-- ========================================================== -->
+    <div id="tab-explore" class="tab-panel" style="display:flex;flex-direction:column;gap:12px;">
 
-    <!-- 搜尋＋一鍵篩選列 -->
-    <section class="controls-panel" aria-label="搜尋與篩選">
-      <div class="search-row">
+      <!-- 香港天文台實時天氣＋智能建議條（連線時自動載入，離線自動隱藏） -->
+      <section id="weather-bar" class="weather-bar hidden" aria-label="香港天文台實時天氣建議"></section>
+
+      <!-- 精簡免費優先統計列 -->
+      <section class="summary-banner" aria-label="免費優先原則與統計">
+        <div class="summary-left">
+          <span class="free-badge-pill">
+            <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            免費優先
+          </span>
+          <span id="summary-copy" class="summary-copy">載入全港 18 區親子放電資料中...</span>
+        </div>
+        <div class="summary-links">
+          <button id="btn-open-lcsd-guide" type="button" class="link-chip">康文署攻略</button>
+          <button id="btn-open-districts" type="button" class="link-chip">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            <span id="btn-district-label">18區</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 搜尋＋一鍵篩選列 -->
+      <section class="controls-panel" aria-label="搜尋與篩選">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input id="search-input" class="search-input" style="padding-right:36px;" type="search" inputmode="search" placeholder="搜尋地點、港鐵站、主題（如：恐龍、展城館、圖書館、單車）..." aria-label="搜尋場地" />
+            <button id="btn-clear-search" type="button" class="search-clear-btn hidden" aria-label="清除搜尋">×</button>
+          </div>
+
+          <div class="toolbar-btns">
+            <button id="btn-free-only" type="button" aria-pressed="false" class="toggle-btn">
+              <span class="dot-green"></span>只看免費
+            </button>
+            <button id="btn-near-me" type="button" class="toggle-btn" title="按 GPS 距離排序">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              <span>附近</span>
+            </button>
+            <button id="btn-mobile-filters" type="button" aria-expanded="false" class="toggle-btn only-mobile">
+              更多篩選
+            </button>
+          </div>
+        </div>
+
+        <!-- 主分類 -->
+        <div class="chip-strip" role="tablist" aria-label="場地分類">
+          <button type="button" data-cat="all" class="chip is-active">全部</button>
+          <button type="button" data-cat="lcsd" class="chip">康文署免費遊戲室</button>
+          <button type="button" data-cat="park" class="chip">免費公園・單車場</button>
+          <button type="button" data-cat="mall_free" class="chip">免費商場遊樂場</button>
+          <button type="button" data-cat="museum" class="chip">展覽館・博物館・圖書館</button>
+          <button type="button" data-cat="paid" class="chip">收費設施（附免費平替）</button>
+        </div>
+
+        <!-- 情境快篩 -->
+        <div class="chip-strip" aria-label="情境快篩">
+          <button type="button" data-tag="rainy" class="chip">落雨室內</button>
+          <button type="button" data-tag="stroller_best" class="chip">BB車極方便</button>
+          <button type="button" data-tag="near_mtr" class="chip">近港鐵 ≤8分鐘</button>
+          <button type="button" data-tag="toddler" class="chip">0–3歲幼兒</button>
+          <button type="button" data-tag="primary" class="chip">6–9歲初小</button>
+          <button type="button" data-tag="water_sand" class="chip">玩水・沙池</button>
+          <button type="button" data-tag="bike" class="chip">單車・平衡車</button>
+          <button type="button" data-tag="nursing" class="chip">設育嬰室</button>
+          <button type="button" id="btn-avoid-maint" class="chip">避開今日保養／翻新</button>
+        </div>
+
+        <!-- 進階下拉篩選 -->
+        <div id="secondary-filters" class="secondary-filters mobile-filters-closed">
+          <label class="field">
+            <span class="field-label">區域</span>
+            <select id="filter-region" class="select-ctrl">
+              <option value="all">全港（港九新界離島）</option>
+              <option value="香港島">香港島</option>
+              <option value="九龍">九龍</option>
+              <option value="新界東">新界東</option>
+              <option value="新界西">新界西</option>
+              <option value="離島">離島區</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">18 區細分</span>
+            <select id="filter-district" class="select-ctrl">
+              <option value="all">全部 18 區</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">BB車友善程度</span>
+            <select id="filter-stroller" class="select-ctrl">
+              <option value="all">不限 BB 車程度</option>
+              <option value="3">極方便（無障礙／升降機直達）</option>
+              <option value="2">尚可或以上</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">排序</span>
+            <select id="filter-sort" class="select-ctrl">
+              <option value="free_first">免費精選優先（預設）</option>
+              <option value="distance">距離最近（需開啟 GPS）</option>
+              <option value="stroller_first">BB車最方便優先</option>
+              <option value="area_desc">面積最大優先</option>
+              <option value="district_asc">按 18 區排列</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- 結果列 -->
+      <div class="results-bar">
+        <div class="results-meta">
+          <span id="results-count" class="results-count">載入中...</span>
+        </div>
+        <div class="results-right">
+          <button id="btn-reset-all" type="button" class="text-link-btn hidden">重設篩選</button>
+          <div class="segmented" role="group" aria-label="檢視模式">
+            <button id="view-grid-btn" type="button" class="active">卡片</button>
+            <button id="view-compact-btn" type="button">列表</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場地卡片區 -->
+      <section id="venues-container" class="venues-grid" aria-live="polite"></section>
+
+      <!-- 空白狀態 -->
+      <section id="empty-state" class="empty-state hidden">
+        <h3>找不到符合全部條件的場地</h3>
+        <p>試試放寬地區、取消部分快篩標籤，或清除搜尋關鍵字。</p>
+        <button id="btn-empty-reset" type="button" class="btn btn-primary">重設全部篩選</button>
+      </section>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- TAB 2: 免費路線 ＋ 親子單車徑 ＋ 康文署保養日表              -->
+    <!-- ========================================================== -->
+    <div id="tab-routes" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+
+      <!-- Sub-tab Switcher -->
+      <div class="subtab-bar" role="tablist" aria-label="路線與單車子分頁">
+        <button type="button" class="subtab-btn active" data-route-sub="itinerary">🗺️ 免費路線 (14)</button>
+        <button type="button" class="subtab-btn" data-route-sub="cycling">🚲 親子單車徑 (10)</button>
+        <button type="button" class="subtab-btn" data-route-sub="maint">🗓️ 康文署保養表</button>
+      </div>
+
+      <!-- Sub 2A: 14 條免費半日／全日路線 -->
+      <div id="route-sub-itinerary" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">零腦汁「免費優先」半日／全日放電路線</h2>
+              <p class="panel-sub">精選 14 條 BB 車順路、港鐵／輕鐵直達的一條龍行程，自動偵測今日有冇撞保養日，支援一鍵 WhatsApp 分享</p>
+            </div>
+          </div>
+          <div class="chip-strip" id="route-region-chips">
+            <button type="button" data-route-region="all" class="chip is-active">全部區域 (14)</button>
+            <button type="button" data-route-region="香港島" class="chip">香港島</button>
+            <button type="button" data-route-region="九龍" class="chip">九龍</button>
+            <button type="button" data-route-region="新界東" class="chip">新界東</button>
+            <button type="button" data-route-region="新界西" class="chip">新界西</button>
+            <button type="button" data-route-region="新界西及離島" class="chip">離島</button>
+          </div>
+        </section>
+        <section id="routes-container" class="routes-grid"></section>
+      </div>
+
+      <!-- Sub 2B: 10 條親子單車徑／平衡車實戰路線 -->
+      <div id="route-sub-cycling" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">全港 10 大「親子單車徑・平衡車」實戰路線</h2>
+              <p class="panel-sub">區分幼兒平衡車零斜路、初學輔助轆平路及初小海景徑，附童車租借、補給育嬰及港鐵帶車貼士</p>
+            </div>
+          </div>
+          <div class="chip-strip" id="cycling-region-chips">
+            <button type="button" data-bike-region="all" class="chip is-active">全港 (10)</button>
+            <button type="button" data-bike-region="香港島" class="chip">香港島</button>
+            <button type="button" data-bike-region="九龍" class="chip">九龍</button>
+            <button type="button" data-bike-region="新界東" class="chip">新界東</button>
+            <button type="button" data-bike-region="新界西及離島" class="chip">新界西及離島</button>
+          </div>
+          <div class="detail-section" style="font-size:12px;">
+            <strong>🚇 港鐵攜帶平衡車／單車小貼士：</strong>兒童平衡車／摺疊滑板車一般裝入布袋（總尺寸長闊高 ≤ 170cm）即可輕鬆搭港鐵；若帶普通單車則需拆前輪或摺合。
+          </div>
+        </section>
+        <section id="cycling-container" class="routes-grid"></section>
+      </div>
+
+      <!-- Sub 2C: 精明免費日曆 & 康文署每週保養表 -->
+      <div id="route-sub-maint" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <section class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">精明家長必睇：免費博物館日 & 康文署保養日速查</h2>
+              <p class="panel-sub" id="maint-week-subtitle">自動按今日香港日期標亮本週保養場館，免摸門釘</p>
+            </div>
+          </div>
+          <div class="detail-section stroller-3">
+            <strong>逢星期三免費入場精選（慳門票！）</strong>
+            <div><strong>香港科學館</strong>（3樓兒童天地）及 <strong>香港太空館</strong>（展覽廳）逢星期三常設展覽免費入場！其餘文化博物館、歷史博物館、展城館、抗戰及海防博物館、鐵路博物館、文物探知館等常設展<strong>全年免費</strong>。</div>
+          </div>
+          <div id="maint-calendar-grid" class="maint-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: 親子百寶箱（圖書館故事・港鐵Lift・執袋・育嬰・預約）   -->
+    <!-- ========================================================== -->
+    <div id="tab-tools" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+
+      <!-- Sub-tab Switcher -->
+      <div class="subtab-bar" role="tablist" aria-label="百寶箱子分頁">
+        <button type="button" class="subtab-btn active" data-tool-sub="story">📚 圖書館故事</button>
+        <button type="button" class="subtab-btn" data-tool-sub="mtr">🚇 港鐵升降機</button>
+        <button type="button" class="subtab-btn" data-tool-sub="pack">🎒 執袋清單</button>
+        <button type="button" class="subtab-btn" data-tool-sub="nursing">🤱 星級育嬰室</button>
+        <button type="button" class="subtab-btn" data-tool-sub="links">🔗 官方預約</button>
+      </div>
+
+      <!-- Sub 3A: 免費公共圖書館「兒童故事時間」時間表 -->
+      <section id="tool-sub-story" class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">全港 18 間免費公共圖書館「兒童故事時間」指南</h2>
+            <p class="panel-sub">冷氣充足、完全免費！多數於週末由老師講繪本故事兼玩小手工／填色（一般適合 4–8 歲，免費即場入座／領籌）</p>
+          </div>
+          <a href="https://www.hkpl.gov.hk/tc/extension-activities/event-category/39441/storytelling-for-children" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="min-height:34px;font-size:12px;">查本週官方即時表 ↗</a>
+        </div>
+        <div class="chip-strip" id="story-region-chips">
+          <button type="button" data-story-region="all" class="chip is-active">全港 (18)</button>
+          <button type="button" data-story-region="香港島" class="chip">香港島</button>
+          <button type="button" data-story-region="九龍" class="chip">九龍</button>
+          <button type="button" data-story-region="新界東" class="chip">新界東</button>
+          <button type="button" data-story-region="新界西及離島" class="chip">新界西及離島</button>
+        </div>
+        <div class="detail-section" style="font-size:12px;">
+          <strong>💡 實用貼士：</strong>多數圖書館同棟或隔壁就有免費康文署遊戲室或大公園（每張卡均已配好「順遊場地」按鈕）。因各館故事日期或按公眾假期調整，出發前可點右上角官方表核對當週主題。
+        </div>
+        <div id="story-grid" class="cards-2col"></div>
+      </section>
+
+      <!-- Sub 3B: 港鐵站「BB車升降機／無障礙出口」實戰備忘錄 -->
+      <section id="tool-sub-mtr" class="panel-card hidden">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">港鐵站「BB車升降機／無障礙出口」實戰備忘錄</h2>
+            <p class="panel-sub">收錄全港 40 個親子常去港鐵站：一眼睇清邊個出口有 Lift、邊啲舊站出口係「樓梯地雷」及最新升降機翻新提示</p>
+          </div>
+          <a href="https://www.mtr.com.hk/ch/customer/services/free_search.php" target="_blank" rel="noopener noreferrer" class="btn" style="min-height:34px;font-size:12px;">港鐵官方查詢 ↗</a>
+        </div>
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </span>
-          <input id="search-input" class="search-input" type="search" inputmode="search" placeholder="搜尋地點、港鐵站、主題（如：恐龍、沙池、啟德）..." aria-label="搜尋場地" />
+          <input id="mtr-search-input" class="search-input" type="search" inputmode="search" placeholder="輸入港鐵站名或關鍵字（如：尖沙咀、天后、銅鑼灣、沙田、啟德）..." aria-label="搜尋港鐵站" />
+        </div>
+        <div class="chip-strip" id="mtr-line-chips">
+          <button type="button" data-mtr-line="all" class="chip is-active">全部車站 (40)</button>
+          <button type="button" data-mtr-line="港島綫" class="chip">港島綫</button>
+          <button type="button" data-mtr-line="荃灣綫" class="chip">荃灣綫</button>
+          <button type="button" data-mtr-line="觀塘綫" class="chip">觀塘綫</button>
+          <button type="button" data-mtr-line="屯馬綫" class="chip">屯馬綫</button>
+          <button type="button" data-mtr-line="東涌綫" class="chip">東涌綫</button>
+          <button type="button" data-mtr-line="將軍澳綫" class="chip">將軍澳綫</button>
+          <button type="button" data-mtr-line="東鐵綫" class="chip">東鐵綫</button>
+          <button type="button" data-mtr-line="南港島綫" class="chip">南港島綫</button>
+          <button type="button" data-mtr-line="迪士尼綫" class="chip">迪士尼綫</button>
+        </div>
+        <div id="mtr-lifts-grid" class="cards-2col"></div>
+      </section>
+
+      <!-- Sub 3C: 智能出街執袋清單（支援自訂物品！） -->
+      <section id="tool-sub-pack" class="panel-card hidden">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">智能出街執袋清單（可自訂物品＋自動記住勾選）</h2>
+            <p class="panel-sub">按今日去邊類場地切換清單，再也唔會忘記帶康文署必備襪子或玩水替換衫！</p>
+          </div>
+          <button id="btn-reset-checklist" type="button" class="text-link-btn">全部取消勾選</button>
         </div>
 
-        <div class="toolbar-btns">
-          <button id="btn-free-only" type="button" aria-pressed="false" class="toggle-btn">
-            <span class="dot-green"></span>只看免費
-          </button>
-          <button id="btn-near-me" type="button" class="toggle-btn" title="按 GPS 距離排序">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-            <span>附近</span>
-          </button>
-          <button id="btn-mobile-filters" type="button" aria-expanded="false" class="toggle-btn only-mobile">
-            更多篩選
-          </button>
+        <div class="chip-strip" id="packing-mode-chips">
+          <button type="button" data-pack="basic" class="chip is-active">幼兒日常</button>
+          <button type="button" data-pack="lcsd" class="chip">遊戲室・圖書館</button>
+          <button type="button" data-pack="water" class="chip">玩水・沙池</button>
+          <button type="button" data-pack="bike" class="chip">單車・平衡車</button>
+          <button type="button" data-pack="rainy" class="chip">落雨・展覽館</button>
         </div>
-      </div>
 
-      <!-- 主分類（橫向滑動） -->
-      <div class="chip-strip" role="tablist" aria-label="場地分類">
-        <button type="button" data-cat="all" class="chip is-active">全部</button>
-        <button type="button" data-cat="lcsd" class="chip">康文署免費遊戲室</button>
-        <button type="button" data-cat="park" class="chip">免費公園・共融遊樂場</button>
-        <button type="button" data-cat="mall_free" class="chip">免費商場遊樂場</button>
-        <button type="button" data-cat="museum" class="chip">圖書館・博物館</button>
-        <button type="button" data-cat="paid" class="chip">收費設施（附免費平替）</button>
-      </div>
-
-      <!-- 實用情境快篩（橫向滑動） -->
-      <div class="chip-strip" aria-label="情境快篩">
-        <button type="button" data-tag="rainy" class="chip">落雨室內</button>
-        <button type="button" data-tag="stroller_best" class="chip">BB車極方便</button>
-        <button type="button" data-tag="near_mtr" class="chip">近港鐵 ≤8分鐘</button>
-        <button type="button" data-tag="toddler" class="chip">0–3歲幼兒</button>
-        <button type="button" data-tag="primary" class="chip">6–9歲初小</button>
-        <button type="button" data-tag="water_sand" class="chip">玩水・沙池</button>
-        <button type="button" data-tag="bike" class="chip">單車・平衡車</button>
-        <button type="button" data-tag="nursing" class="chip">設育嬰室</button>
-        <button type="button" id="btn-avoid-maint" class="chip">避開今日保養／翻新</button>
-      </div>
-
-      <!-- 進階下拉篩選（電腦預設顯示、手機折疊避免擋住首屏） -->
-      <div id="secondary-filters" class="secondary-filters mobile-filters-closed">
-        <label class="field">
-          <span class="field-label">區域</span>
-          <select id="filter-region" class="select-ctrl">
-            <option value="all">全港（港九新界離島）</option>
-            <option value="香港島">香港島</option>
-            <option value="九龍">九龍</option>
-            <option value="新界東">新界東</option>
-            <option value="新界西">新界西</option>
-            <option value="離島">離島區</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span class="field-label">18 區細分</span>
-          <select id="filter-district" class="select-ctrl">
-            <option value="all">全部 18 區</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span class="field-label">BB車友善程度</span>
-          <select id="filter-stroller" class="select-ctrl">
-            <option value="all">不限 BB 車程度</option>
-            <option value="3">極方便（無障礙／升降機直達）</option>
-            <option value="2">尚可或以上</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span class="field-label">排序</span>
-          <select id="filter-sort" class="select-ctrl">
-            <option value="free_first">免費精選優先（預設）</option>
-            <option value="distance">距離最近（需開啟 GPS）</option>
-            <option value="stroller_first">BB車最方便優先</option>
-            <option value="area_desc">面積最大優先</option>
-            <option value="district_asc">按 18 區排列</option>
-          </select>
-        </label>
-      </div>
-    </section>
-
-    <!-- 結果列 -->
-    <div class="results-bar">
-      <div class="results-meta">
-        <span id="results-count" class="results-count">載入中...</span>
-      </div>
-      <div class="results-right">
-        <button id="btn-reset-all" type="button" class="text-link-btn hidden">重設篩選</button>
-        <div class="segmented" role="group" aria-label="檢視模式">
-          <button id="view-grid-btn" type="button" class="active">卡片</button>
-          <button id="view-compact-btn" type="button">列表</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--fg-muted);">
+          <span id="packing-title" style="font-weight:700;color:var(--fg);"></span>
+          <span id="packing-progress-text">0 / 0</span>
         </div>
-      </div>
+        <div class="progress-track"><div id="packing-progress-bar" class="progress-fill" style="width:0%;"></div></div>
+        <div id="packing-items" class="checklist-items"></div>
+
+        <!-- Custom item input -->
+        <div class="pack-add-row">
+          <input id="pack-custom-input" class="pack-add-input" type="text" placeholder="自訂物品（例如：防敏感藥膏、心愛兔仔公仔、蚊怕水）..." aria-label="新增自訂執袋物品" />
+          <button id="btn-add-pack-item" type="button" class="btn btn-primary" style="min-height:38px;padding:0 14px;flex:0 0 auto;">新增</button>
+        </div>
+      </section>
+
+      <!-- Sub 3D: 全港 20 大星級育嬰室＋免費借 BB 車商場速查 -->
+      <section id="tool-sub-nursing" class="panel-card hidden">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">全港 20 大「星級育嬰室＋親子友善商場」速查</h2>
+            <p class="panel-sub">出街搵乾淨哺乳間、暖奶器、兒童矮馬桶或免費借 BB 車？一眼睇晒！</p>
+          </div>
+        </div>
+        <div class="chip-strip" id="nursing-region-chips">
+          <button type="button" data-nursing-region="all" class="chip is-active">全港 (20)</button>
+          <button type="button" data-nursing-region="香港島" class="chip">香港島</button>
+          <button type="button" data-nursing-region="九龍" class="chip">九龍</button>
+          <button type="button" data-nursing-region="新界東" class="chip">新界東</button>
+          <button type="button" data-nursing-region="新界西" class="chip">新界西及離島</button>
+        </div>
+        <div id="nursing-malls-grid" class="cards-2col"></div>
+      </section>
+
+      <!-- Sub 3E: 政府免費預約及家長實用救急連結 -->
+      <section id="tool-sub-links" class="panel-card hidden">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">政府免費預約入口・天氣雷達・家長救急</h2>
+            <p class="panel-sub">11 個常用官方連結一頁整合（全部於外部安全視窗開啟，不影響 App 狀態）</p>
+          </div>
+        </div>
+        <div id="official-links-grid" class="cards-2col"></div>
+      </section>
     </div>
 
-    <!-- 場地卡片區 -->
-    <section id="venues-container" class="venues-grid" aria-live="polite"></section>
+    <!-- ========================================================== -->
+    <!-- TAB 4: 我的清單（純實用：收藏・今日保養檢核・私人筆記・備份） -->
+    <!-- ========================================================== -->
+    <div id="tab-saved" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
 
-    <!-- 空白狀態 -->
-    <section id="empty-state" class="empty-state hidden">
-      <h3>找不到符合全部條件的場地</h3>
-      <p>試試放寬地區、取消部分快篩標籤，或清除搜尋關鍵字。</p>
-      <button id="btn-empty-reset" type="button" class="btn btn-primary">重設全部篩選</button>
-    </section>
+      <!-- 我的週末放電清單 -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">我的週末放電清單（收藏／想去）</h2>
+            <p class="panel-sub">自動檢查清單內場地今日有冇保養或翻新，並附港鐵升降機出口提示，一鍵傳 WhatsApp 給家人</p>
+          </div>
+        </div>
+        <div id="saved-list-container" class="modal-stack"></div>
+        <div id="saved-list-actions" class="action-row hidden">
+          <button id="btn-share-shortlist" type="button" class="btn btn-primary">分享清單（WhatsApp）</button>
+          <button id="btn-copy-list-link" type="button" class="btn">複製清單備份連結</button>
+          <button id="btn-clear-saved" type="button" class="btn btn-danger-soft" style="flex:0 0 auto;">清空</button>
+        </div>
+      </section>
+
+      <!-- 我的私人實測筆記 -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">我的私人實測筆記</h2>
+            <p class="panel-sub">在任何場地詳情寫下的泊車位、攞籌心得、附近餐廳或冷氣溫馨提示，集中於此隨時查閱（純本機保存）</p>
+          </div>
+        </div>
+        <div id="saved-notes-list" class="modal-stack"></div>
+      </section>
+
+      <!-- 防 iOS 清除資料備份與還原 -->
+      <section class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">跨機／防 iOS 遺失資料備份</h2>
+            <p class="panel-sub">一次過備份或還原你的「週末清單、私人筆記及自訂執袋物品」，換手機或重裝主畫面都唔會失資料</p>
+          </div>
+        </div>
+        <div class="action-row" style="padding-top:0;">
+          <button id="btn-export-backup" type="button" class="btn">複製完整資料備份碼</button>
+          <button id="btn-import-backup" type="button" class="btn">貼上還原備份碼</button>
+        </div>
+      </section>
+    </div>
 
     <!-- 頁尾 -->
     <footer class="app-footer">
-      <span>註：康文署遊戲室節數、保養日及臨時維修以官方最新通告為準；收費場地票價僅作參考。</span>
-      <span>支援離線瀏覽・PWA 零廣告純前端</span>
+      <span>註：康文署節數、保養日、圖書館故事時間及港鐵升降機工程以官方最新公告為準；天氣取自香港天文台開放數據。</span>
+      <span>童樂港灣 v4.0 · 支援離線瀏覽 PWA</span>
     </footer>
   </main>
+
+  <!-- Mobile Fixed iOS Bottom Tab Bar -->
+  <nav class="bottom-nav" aria-label="底部主導覽">
+    <button type="button" class="bottom-tab active" data-tab-btn="explore">
+      <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>探索</span>
+    </button>
+    <button type="button" class="bottom-tab" data-tab-btn="routes">
+      <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <span>路線單車</span>
+    </button>
+    <button type="button" class="bottom-tab" data-tab-btn="tools">
+      <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>百寶箱</span>
+    </button>
+    <button type="button" class="bottom-tab" data-tab-btn="saved">
+      <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>我的清單</span>
+      <span id="mobile-saved-badge" class="bottom-tab-badge hidden">0</span>
+    </button>
+  </nav>
 
   <!-- 1. 場地詳情 Modal -->
   <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
@@ -271,31 +553,7 @@
     </div>
   </div>
 
-  <!-- 3. 我的週末放電清單 Modal -->
-  <div id="saved-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saved-title">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <div>
-          <h3 id="saved-title" style="margin:0;font-size:17px;font-weight:700;">我的週末放電清單</h3>
-          <div style="font-size:12px;color:var(--fg-muted);margin-top:2px;">支援一鍵分享行程及產生清單連結（同時作 iOS 備份！）</div>
-        </div>
-        <button type="button" class="close-btn" data-close-modal="saved-modal" aria-label="關閉">
-          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="modal-stack">
-        <div id="saved-list-body" class="modal-stack"></div>
-        <div id="saved-actions" class="action-row hidden">
-          <button id="btn-share-shortlist" type="button" class="btn btn-primary">分享行程（WhatsApp）</button>
-          <button id="btn-copy-list-link" type="button" class="btn">複製清單備份連結</button>
-          <button id="btn-clear-saved" type="button" class="btn btn-danger-soft" style="flex:0 0 auto;">清空</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. 全港 18 區快速導覽 Modal -->
+  <!-- 3. 全港 18 區快速導覽 Modal -->
   <div id="district-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="district-title">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -314,7 +572,7 @@
     </div>
   </div>
 
-  <!-- 5. 康文署免費遊戲室入場攻略 Modal -->
+  <!-- 4. 康文署免費遊戲室入場攻略 Modal -->
   <div id="lcsd-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lcsd-title">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -334,7 +592,7 @@
         </div>
         <div class="detail-section">
           <strong>3. 防摸門釘：定期保養日</strong>
-          <div>各場館每月第 1/3 或第 2/4 週指定平日上午會進行清潔保養（如遇公眾假期順延至下一個工作日）。本 App 會按<strong>今日香港日期自動標示「今日保養」</strong>，亦支援直接點電話致電體育館查詢。</div>
+          <div>各場館每月第 1/3 或第 2/4 週指定平日上午會進行清潔保養（如遇公眾假期順延至下一個工作日）。可於「路線單車 → 康文署保養表」查閱完整名單，本 App 亦會按<strong>今日香港日期自動提醒</strong>。</div>
         </div>
         <div class="detail-section">
           <strong>4. BB 車與育嬰配套</strong>
@@ -344,7 +602,7 @@
     </div>
   </div>
 
-  <!-- 6. 加到主畫面（iOS Safari / Android）教學 Modal -->
+  <!-- 5. 加到主畫面（iOS Safari / Android）教學 Modal -->
   <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -357,10 +615,28 @@
     </div>
   </div>
 
+  <!-- 6. 備份還原 Modal（不使用 iOS 醜陋原生 prompt()） -->
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="import-title" style="margin:0;font-size:17px;font-weight:700;">還原放電清單與私人筆記備份</h3>
+        <button type="button" class="close-btn" data-close-modal="import-modal" aria-label="關閉">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-stack">
+        <div style="font-size:12.5px;color:var(--fg-muted);">請貼上早前複製的 JSON 備份碼，系統會合併你的收藏清單、私人筆記及自訂執袋物品：</div>
+        <textarea id="import-textarea" class="note-textarea" placeholder='{"saved":[...],"notes":{...},"customPack":{...}}'></textarea>
+        <button id="btn-confirm-import" type="button" class="btn btn-primary" style="width:100%;">確認還原資料</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="./data.js" defer></script>
+  <script src="./extras.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
