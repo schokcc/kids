@@ -1,5 +1,5 @@
 // ============================================================================
-// 童樂港灣 v4.0 PWA — 核心應用引擎 (GitHub Pages + iOS Standalone 深度優化)
+// 童樂港灣 v5.0 PWA — 核心應用引擎 (GitHub Pages + iOS Standalone 深度優化)
 // ============================================================================
 (function () {
   "use strict";
@@ -301,7 +301,7 @@
     }
     const isDark = mode === "dark" || (!mode && window.matchMedia("(prefers-color-scheme: dark)").matches);
     const metaTheme = document.getElementById("meta-theme-color");
-    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#0e1413" : "#f6f8f7");
+    if (metaTheme) metaTheme.setAttribute("content", isDark ? "#11141a" : "#faf7f2");
     const themeBtn = document.getElementById("btn-theme");
     if (themeBtn) {
       themeBtn.setAttribute("aria-label", isDark ? "切換至淺色模式" : "切換至深色模式");
@@ -385,7 +385,7 @@
   }
 
   function getStrollerInfo(level) {
-    if (level === 3) return { label: "BB車極方便", short: "BB車極方便", cls: "badge-free" };
+    if (level === 3) return { label: "BB車極方便", short: "BB車極方便", cls: "badge-sky" };
     if (level === 2) return { label: "BB車尚可", short: "BB車尚可", cls: "badge-warn" };
     return { label: "不建議BB車", short: "不建議BB車", cls: "badge-error" };
   }
@@ -517,6 +517,34 @@
       }
       return 0;
     });
+
+    // When showing default homepage "all" + "free_first" (without GPS), interleave top free recommended categories
+    // so users immediately see a balanced mix of LCSD Blue, Park Green, Mall Amber, and Museum Cyan!
+    if (state.sort === "free_first" && state.category === "all" && !state.userLoc && !q) {
+      const catOrder = ["lcsd", "park", "mall_free", "museum"];
+      const buckets = Object.fromEntries(catOrder.map(c => [c, []]));
+      const rest = [];
+      for (const v of list) {
+        if (v.costType === "free" && v.recommended && !getTodayStatus(v) && buckets[v.category]) {
+          buckets[v.category].push(v);
+        } else {
+          rest.push(v);
+        }
+      }
+      const interleaved = [];
+      let added = true;
+      while (added) {
+        added = false;
+        for (const c of catOrder) {
+          if (buckets[c].length) {
+            interleaved.push(buckets[c].shift());
+            added = true;
+          }
+        }
+      }
+      return [...interleaved, ...rest];
+    }
+
     return list;
   }
 
@@ -552,11 +580,11 @@
 
     if (state.viewMode === "compact") {
       return `
-        <article data-venue-id="${esc(v.id)}" class="card card-compact ${isFree ? "is-free" : ""}">
+        <article data-venue-id="${esc(v.id)}" class="card card-compact cat-${esc(v.category)}">
           <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;">
             <div class="badges">
               <span class="badge ${cost.cls}">${esc(cost.label)}</span>
-              <span class="badge badge-muted">${esc(v.district)}</span>
+              <span class="badge badge-cat-${esc(v.category)}">${esc(v.district)}</span>
               <span class="badge ${stroller.cls}">${esc(stroller.short)}</span>
               ${hasNote ? `<span class="badge badge-primary">有筆記</span>` : ""}
               ${dist !== null ? `<span class="badge badge-primary">距 ${formatDist(dist)}</span>` : ""}
@@ -575,12 +603,12 @@
     const firstFreeAlt = (v.freeAltIds && v.freeAltIds.length) ? VENUE_MAP[v.freeAltIds[0]] : null;
 
     return `
-      <article data-venue-id="${esc(v.id)}" class="card ${isFree ? "is-free" : ""}">
-        <div style="display:flex;flex-direction:column;gap:9px;">
+      <article data-venue-id="${esc(v.id)}" class="card cat-${esc(v.category)}">
+        <div style="display:flex;flex-direction:column;gap:9px;min-width:0;">
           <div class="card-top">
             <div class="badges">
               <span class="badge ${cost.cls}">${esc(cost.label)}</span>
-              <span class="badge badge-muted">${esc(v.categoryLabel)}</span>
+              <span class="badge badge-cat-${esc(v.category)}">${esc(v.categoryLabel)}</span>
               ${v.recommended ? `<span class="badge badge-primary">人氣推介</span>` : ""}
               ${hasNote ? `<span class="badge badge-primary">有筆記</span>` : ""}
               ${dist !== null ? `<span class="badge badge-primary">距 ${formatDist(dist)}</span>` : ""}
@@ -747,7 +775,7 @@
               <span class="badge badge-free">${esc(r.budget)}</span>
               <span class="badge badge-muted">${esc(r.region)}</span>
               <span class="badge badge-muted">${esc(r.duration)}</span>
-              <span class="badge badge-free">BB車極方便</span>
+              <span class="badge badge-sky">BB車極方便</span>
               ${maintStops.length ? `<span class="badge badge-warn">今日有 ${maintStops.length} 站保養／翻新</span>` : ""}
             </div>
             <div>
@@ -1105,7 +1133,7 @@
     const savedActions = document.getElementById("saved-list-actions");
 
     if (saved.length === 0) {
-      savedBox.innerHTML = `<div class="detail-section" style="text-align:center;color:var(--fg-muted);">暫未收藏地點。於「探索」點擊心形圖示，或於「路線單車」整條路線加入清單！</div>`;
+      savedBox.innerHTML = `<div class="detail-section" style="text-align:center;color:var(--fg-muted);">暫未收藏地點。於「探索」點擊心形圖示，或於「行程」整條路線加入清單！</div>`;
       savedActions.classList.add("hidden");
     } else {
       savedActions.classList.remove("hidden");
@@ -1190,11 +1218,11 @@
         <div style="min-width:0;display:flex;flex-direction:column;gap:6px;">
           <div class="badges">
             <span class="badge ${cost.cls}">${esc(cost.label)}</span>
-            <span class="badge badge-muted">${esc(v.categoryLabel)}</span>
+            <span class="badge badge-cat-${esc(v.category)}">${esc(v.categoryLabel)}</span>
             <span class="badge badge-muted">${esc(v.region)} · ${esc(v.district)}</span>
             ${dist !== null ? `<span class="badge badge-primary">距你 ${formatDist(dist)}</span>` : ""}
           </div>
-          <h3 id="detail-title" style="margin:0;font-size:18px;font-weight:700;line-height:1.3;">${esc(v.name)}</h3>
+          <h3 id="detail-title" style="margin:0;font-size:18px;font-weight:800;line-height:1.3;">${esc(v.name)}</h3>
           <div style="font-size:12.5px;color:var(--fg-muted);">${ICONS.pin} ${esc(v.address)}</div>
         </div>
         <button type="button" class="close-btn" data-close-modal="detail-modal" aria-label="關閉">${ICONS.close}</button>
@@ -1235,7 +1263,7 @@
         </div>
 
         ${freeAlts.length > 0 ? `
-          <div class="detail-section stroller-3">
+          <div class="detail-section free-highlight">
             <div style="font-weight:700;color:var(--success);">免費平替推介（省錢又好玩！）</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               ${freeAlts.map(a => `<button type="button" data-jump-venue="${esc(a.id)}" class="btn btn-success-soft" style="min-height:34px;font-size:12px;">${esc(a.name)} →</button>`).join("")}
@@ -1624,6 +1652,7 @@
   function registerSW() {
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(window.location.protocol)) return;
 
+    const hadController = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker.register("./sw.js", { scope: "./" }).then((reg) => {
       function promptUpdate(worker) {
         state.waitingSW = worker;
@@ -1641,7 +1670,7 @@
 
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshing) return;
+      if (!hadController || refreshing) return;
       refreshing = true;
       window.location.reload();
     });
@@ -1684,6 +1713,35 @@
     });
     document.querySelectorAll("[data-tool-sub]").forEach(btn => {
       btn.addEventListener("click", () => switchToolSub(btn.getAttribute("data-tool-sub")));
+    });
+
+    // Hero 4 Colorful Quick-Action Tiles
+    document.getElementById("qa-rainy").addEventListener("click", () => {
+      state.freeOnly = true;
+      state.category = "all";
+      state.tags.clear();
+      state.tags.add("rainy");
+      syncControls();
+      renderVenues();
+      document.getElementById("venues-container").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("已篩選：全港免費冷氣室內場地！");
+    });
+    document.getElementById("qa-parks").addEventListener("click", () => {
+      state.freeOnly = true;
+      state.category = "park";
+      state.tags.clear();
+      syncControls();
+      renderVenues();
+      document.getElementById("venues-container").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("已篩選：全港免費公園與共融遊樂場！");
+    });
+    document.getElementById("qa-cycling").addEventListener("click", () => {
+      switchTab("routes");
+      switchRouteSub("cycling");
+    });
+    document.getElementById("qa-mtr").addEventListener("click", () => {
+      switchTab("tools");
+      switchToolSub("mtr");
     });
 
     // Explore controls

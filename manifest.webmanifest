@@ -1,15 +1,14 @@
 {
-  "id": "./",
-  "name": "童樂港灣｜全港幼兒至初小放電好去處",
+  "name": "童樂港灣｜香港親子免費放電・行程・百寶箱",
   "short_name": "童樂港灣",
-  "description": "全港 18 區幼兒至初小放電好去處（免費優先），完整收錄康文署兒童遊戲室、免費共融公園、免費商場遊樂場、交通及 BB 車友善指南。",
-  "lang": "zh-Hant-HK",
+  "description": "全港 18 區幼兒至初小免費優先放電好去處、精選行程、親子單車徑、圖書館故事時間及港鐵 BB 車升降機出口指南",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f8f7",
-  "theme_color": "#0d9488",
+  "background_color": "#faf7f2",
+  "theme_color": "#ea580c",
+  "lang": "zh-HK",
   "categories": ["lifestyle", "travel", "navigation"],
   "icons": [
     {
